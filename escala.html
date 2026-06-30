@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escala de Trabalho</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; }
+
+/* ── Login Screen ── */
+#login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.login-box { background: white; border-radius: 18px; padding: 36px 32px; width: 380px; max-width: 94vw; box-shadow: 0 32px 80px rgba(0,0,0,0.45); }
+.login-logo { text-align: center; font-size: 2.4rem; margin-bottom: 8px; }
+.login-title { text-align: center; font-size: 1.25rem; font-weight: 800; color: #1e293b; margin-bottom: 3px; }
+.login-sub { text-align: center; font-size: 0.8rem; color: #64748b; margin-bottom: 28px; }
+.login-field { margin-bottom: 13px; }
+.login-label { font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; }
+.login-input { width: 100%; padding: 11px 13px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-size: 0.9rem; color: #1e293b; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.login-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px #e0e7ff; }
+.login-btn { width: 100%; padding: 12px; background: #6366f1; color: white; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.15s; margin-top: 6px; }
+.login-btn:hover { background: #4f46e5; }
+.login-error { color: #ef4444; font-size: 0.8rem; text-align: center; margin-top: 10px; min-height: 18px; }
+
+/* ── Header ── */
+.header { background: #1e293b; color: white; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.header-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.3px; }
+.header-sub { font-size: 0.75rem; color: #94a3b8; margin-top: 1px; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-team { background: #334155; border: none; color: #cbd5e1; padding: 7px 14px; border-radius: 7px; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: background 0.15s; }
+.btn-team:hover { background: #475569; }
+.btn-requests { background: #6366f1; border: none; color: white; padding: 7px 13px; border-radius: 7px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: background 0.15s; display: flex; align-items: center; gap: 6px; }
+.btn-requests:hover { background: #4f46e5; }
+.req-count-badge { background: #f59e0b; color: #1e293b; border-radius: 50%; width: 17px; height: 17px; font-size: 0.65rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.user-chip { background: #334155; padding: 5px 11px; border-radius: 20px; font-size: 0.73rem; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+.logout-btn { background: none; border: none; color: #94a3b8; font-size: 0.72rem; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.logout-btn:hover { color: #e2e8f0; background: #475569; }
+
+/* ── Navigation ── */
+.nav { background: white; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; }
+.nav-btn { background: none; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 14px; cursor: pointer; font-size: 0.85rem; color: #475569; transition: all 0.15s; }
+.nav-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+.nav-month { font-size: 1.05rem; font-weight: 700; color: #1e293b; }
+.btn-today { background: #6366f1; border: none; color: white; border-radius: 7px; padding: 5px 12px; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+.btn-today:hover { background: #4f46e5; }
+
+/* ── Legend ── */
+.legend { background: white; padding: 8px 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; }
+.legend-people { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #475569; cursor: pointer; padding: 3px 6px; border-radius: 5px; transition: background 0.1s; }
+.legend-item:hover { background: #f1f5f9; }
+.legend-item.dimmed { opacity: 0.35; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.legend-sep { color: #e2e8f0; font-size: 1.2rem; }
+.legend-types { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.legend-type { font-size: 0.73rem; color: #64748b; }
+
+/* ── Calendar ── */
+.calendar-wrap { padding: 14px 20px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: #e2e8f0; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.day-hdr { background: #f8fafc; padding: 7px 6px; text-align: center; font-size: 0.7rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+.day-cell { background: white; min-height: 95px; padding: 5px; cursor: pointer; transition: background 0.1s; position: relative; }
+.day-cell:hover { background: #f8fafc; }
+.day-cell.other { background: #fafafa; cursor: default; pointer-events: none; }
+.day-cell.other .day-num { color: #d1d5db; }
+.day-cell.today { background: #eff6ff; }
+.day-cell.today .day-num { background: #6366f1; color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; }
+.day-num { font-size: 0.82rem; font-weight: 600; color: #374151; margin-bottom: 3px; height: 22px; display: flex; align-items: center; }
+.badge { font-size: 0.66rem; padding: 1px 5px; border-radius: 3px; margin-bottom: 2px; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-weight: 500; line-height: 1.5; }
+.more { font-size: 0.65rem; color: #94a3b8; margin-top: 1px; }
+.add-hint { position: absolute; bottom: 3px; right: 4px; font-size: 0.75rem; color: #cbd5e1; display: none; }
+.day-cell:hover .add-hint { display: block; }
+
+/* ── Overlay & Modal ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 200; align-items: center; justify-content: center; }
+.overlay.open { display: flex; }
+.modal { background: white; border-radius: 14px; padding: 22px; width: 460px; max-width: 96vw; max-height: 88vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.18); }
+.modal-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.modal-title { font-size: 1rem; font-weight: 700; color: #1e293b; }
+.modal-sub { font-size: 0.8rem; color: #64748b; margin-top: 1px; text-transform: capitalize; }
+.close-btn { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #94a3b8; padding: 2px 7px; border-radius: 5px; line-height: 1; }
+.close-btn:hover { background: #f1f5f9; color: #475569; }
+
+/* ── Entry list ── */
+.entries { margin-bottom: 14px; }
+.entry-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #f8fafc; border-radius: 8px; margin-bottom: 5px; }
+.entry-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.entry-info { flex: 1; min-width: 0; }
+.entry-name { font-size: 0.85rem; font-weight: 600; color: #1e293b; }
+.entry-detail { font-size: 0.73rem; color: #64748b; margin-top: 1px; }
+.del-btn { background: none; border: none; cursor: pointer; color: #cbd5e1; padding: 3px 6px; border-radius: 4px; font-size: 0.8rem; transition: all 0.1s; flex-shrink: 0; }
+.del-btn:hover { background: #fee2e2; color: #ef4444; }
+
+/* ── Form ── */
+.form-divider { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+.form-section-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 12px; }
+.form-field { margin-bottom: 10px; }
+.form-label { font-size: 0.78rem; font-weight: 600; color: #475569; display: block; margin-bottom: 4px; }
+.form-ctrl { width: 100%; padding: 8px 11px; border: 1px solid #e2e8f0; border-radius: 7px; font-size: 0.85rem; color: #1e293b; background: white; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.form-ctrl:focus { border-color: #6366f1; box-shadow: 0 0 0 3px #e0e7ff; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-add { width: 100%; padding: 9px; background: #6366f1; color: white; border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.15s; margin-top: 6px; }
+.btn-add:hover { background: #4f46e5; }
+.admin-add-section { display: none; } /* shown for admin only */
+
+/* ── Team Panel ── */
+.team-card { display: flex; align-items: center; gap: 12px; padding: 11px 12px; background: #f8fafc; border-radius: 9px; margin-bottom: 8px; }
+.team-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 0.8rem; flex-shrink: 0; }
+.team-info-name { font-size: 0.9rem; font-weight: 700; color: #1e293b; }
+.team-info-detail { font-size: 0.75rem; color: #64748b; margin-top: 2px; line-height: 1.5; }
+
+/* ── Sidebar ── */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 300; }
+.sidebar-overlay.open { display: block; }
+#sidebar { position: fixed; top: 0; right: 0; width: 390px; max-width: 97vw; height: 100vh; background: white; z-index: 301; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); box-shadow: -8px 0 32px rgba(0,0,0,0.12); display: flex; flex-direction: column; }
+#sidebar.open { transform: translateX(0); }
+.sidebar-hdr { padding: 16px 18px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.sidebar-title { font-size: 1rem; font-weight: 800; color: #1e293b; }
+.sidebar-tabs { display: flex; border-bottom: 1px solid #e2e8f0; flex-shrink: 0; }
+.sidebar-tab { flex: 1; padding: 11px 6px; border: none; background: none; font-size: 0.77rem; font-weight: 600; color: #64748b; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
+.sidebar-tab.active { color: #6366f1; border-bottom-color: #6366f1; background: #f5f3ff; }
+.sidebar-content { flex: 1; overflow-y: auto; padding: 16px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Request Form ── */
+.req-form-field { margin-bottom: 11px; }
+.req-form-label { font-size: 0.78rem; font-weight: 600; color: #475569; display: block; margin-bottom: 4px; }
+.req-form-ctrl { width: 100%; padding: 8px 11px; border: 1.5px solid #e2e8f0; border-radius: 7px; font-size: 0.85rem; color: #1e293b; background: white; outline: none; transition: border-color 0.15s; }
+.req-form-ctrl:focus { border-color: #6366f1; box-shadow: 0 0 0 2px #e0e7ff; }
+.req-submit-btn { width: 100%; padding: 10px; background: #6366f1; color: white; border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; margin-top: 6px; }
+.req-submit-btn:hover { background: #4f46e5; }
+.req-info-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 0.78rem; color: #166534; line-height: 1.5; }
+
+/* ── Request Cards ── */
+.req-card { background: #f8fafc; border-radius: 10px; padding: 13px; margin-bottom: 10px; border-left: 3px solid #e2e8f0; }
+.req-card.pending { border-left-color: #f59e0b; }
+.req-card.approved { border-left-color: #22c55e; }
+.req-card.rejected { border-left-color: #ef4444; }
+.req-card-name { font-size: 0.85rem; font-weight: 700; color: #1e293b; }
+.req-card-date { font-size: 0.73rem; color: #64748b; margin: 2px 0 6px; }
+.req-card-detail { font-size: 0.78rem; color: #475569; line-height: 1.6; }
+.req-card-reason { font-size: 0.76rem; color: #64748b; font-style: italic; margin-top: 5px; padding-top: 5px; border-top: 1px solid #e2e8f0; }
+.req-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-top: 6px; }
+.req-badge.pending { background: #fef3c7; color: #92400e; }
+.req-badge.approved { background: #dcfce7; color: #166534; }
+.req-badge.rejected { background: #fee2e2; color: #991b1b; }
+.req-actions { display: flex; gap: 6px; margin-top: 8px; }
+.btn-approve { flex: 1; padding: 7px; background: #22c55e; color: white; border: none; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.btn-approve:hover { background: #16a34a; }
+.btn-reject { flex: 1; padding: 7px; background: #ef4444; color: white; border: none; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.btn-reject:hover { background: #dc2626; }
+.req-review-note { width: 100%; padding: 6px 9px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.78rem; margin-bottom: 6px; outline: none; resize: none; font-family: inherit; }
+.req-review-note:focus { border-color: #6366f1; }
+.req-reviewed-by { font-size: 0.72rem; color: #94a3b8; margin-top: 5px; }
+.empty-state { text-align: center; color: #94a3b8; font-size: 0.82rem; padding: 32px 16px; }
+.empty-state-icon { font-size: 2rem; margin-bottom: 8px; }
+
+/* ── Access Info Modal ── */
+.access-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.access-table th { background: #f1f5f9; font-size: 0.75rem; font-weight: 700; color: #475569; padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+.access-table td { font-size: 0.82rem; color: #1e293b; padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
+.access-table tr:last-child td { border-bottom: none; }
+.pwd-chip { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 1px 7px; font-family: monospace; font-size: 0.82rem; color: #6366f1; }
+.access-note { font-size: 0.78rem; color: #64748b; margin-top: 12px; line-height: 1.6; background: #fffbeb; border: 1px solid #fde68a; border-radius: 7px; padding: 10px 12px; }
+.btn-copy-link { background: #6366f1; color: white; border: none; border-radius: 8px; padding: 9px 16px; font-size: 0.85rem; font-weight: 600; cursor: pointer; width: 100%; margin-top: 14px; }
+.btn-copy-link:hover { background: #4f46e5; }
+
+/* ── Share Modal ── */
+.share-steps { list-style: none; padding: 0; margin: 14px 0; }
+.share-steps li { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; font-size: 0.84rem; color: #1e293b; line-height: 1.5; }
+.share-step-num { background: #6366f1; color: white; border-radius: 50%; width: 24px; height: 24px; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.share-url-box { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-family: monospace; font-size: 0.72rem; color: #475569; word-break: break-all; max-height: 80px; overflow-y: auto; margin: 10px 0; line-height: 1.5; }
+.btn-share-copy { background: #22c55e; color: white; border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.88rem; font-weight: 700; cursor: pointer; width: 100%; margin-top: 6px; }
+.btn-share-copy:hover { background: #16a34a; }
+.share-warn { font-size: 0.75rem; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 7px; padding: 9px 11px; margin-top: 10px; line-height: 1.5; }
+.share-divider { border: none; border-top: 1px solid #e2e8f0; margin: 16px 0; }
+.netlify-steps { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 14px; font-size: 0.8rem; color: #166534; line-height: 1.7; }
+.netlify-steps b { color: #15803d; }
+
+/* ── Import banner ── */
+#import-banner { display: none; background: #6366f1; color: white; padding: 14px 20px; font-size: 0.88rem; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#import-banner.show { display: flex; }
+.btn-import-yes { background: white; color: #6366f1; border: none; border-radius: 7px; padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.btn-import-no  { background: transparent; color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.4); border-radius: 7px; padding: 7px 12px; font-size: 0.82rem; cursor: pointer; }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: 24px; right: 24px; background: #1e293b; color: white; padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; z-index: 999; opacity: 0; transform: translateY(8px); transition: all 0.25s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .calendar-wrap { padding: 8px; }
+  .day-cell { min-height: 65px; padding: 3px; }
+  .legend { padding: 6px 12px; gap: 10px; }
+  .nav { padding: 8px 12px; }
+  .header { padding: 12px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">📅</div>
+    <div class="login-title">Escala de Trabalho</div>
+    <div class="login-sub">Equipe de Suporte · Before</div>
+    <div class="login-field">
+      <label class="login-label">Usuário</label>
+      <input class="login-input" id="login-user" type="text" placeholder="seu nome de usuário" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Senha</label>
+      <input class="login-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════ -->
+<div id="app" style="display:none">
+
+<!-- Import banner (shown when URL has shared data) -->
+<div id="import-banner">
+  <span>📥 Esta escala foi compartilhada pela gestora. Deseja carregar os dados atualizados?</span>
+  <div style="display:flex;gap:8px;flex-shrink:0">
+    <button class="btn-import-yes" onclick="confirmImport()">Sim, carregar</button>
+    <button class="btn-import-no"  onclick="dismissImport()">Não</button>
+  </div>
+</div>
+
+<div class="header">
+  <div>
+    <div class="header-title">📅 Escala de Trabalho</div>
+    <div class="header-sub">Equipe de Suporte</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-requests" onclick="openSidebar()">
+      📋 Solicitações
+      <span class="req-count-badge" id="pending-count" style="display:none">0</span>
+    </button>
+    <button class="btn-team" id="btn-share" onclick="openShareModal()" style="display:none">🔗 Gerar link</button>
+    <button class="btn-team" onclick="openTeamModal()">👥 Equipe</button>
+    <button class="btn-team" id="btn-access" onclick="openAccessModal()" style="display:none">🔑 Acessos</button>
+    <div class="user-chip">
+      <span id="user-display">—</span>
+      <button class="logout-btn" onclick="doLogout()" title="Sair">Sair</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" onclick="changeMonth(-1)">◀ Anterior</button>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="nav-month" id="nav-month"></span>
+    <button class="btn-today" onclick="goToday()">Hoje</button>
+  </div>
+  <button class="nav-btn" onclick="changeMonth(1)">Próximo ▶</button>
+</div>
+
+<div class="legend">
+  <div class="legend-people" id="legend-people"></div>
+  <span class="legend-sep">|</span>
+  <div class="legend-types">
+    <span class="legend-type">🕐 Turno</span>
+    <span class="legend-type">🏦 Banco</span>
+    <span class="legend-type">🎂 Aniversário</span>
+    <span class="legend-type">🏖️ Férias</span>
+    <span class="legend-type">🏛️ Feriado</span>
+  </div>
+</div>
+
+<div class="calendar-wrap">
+  <div class="cal-grid" id="cal-grid">
+    <div class="day-hdr">Dom</div>
+    <div class="day-hdr">Seg</div>
+    <div class="day-hdr">Ter</div>
+    <div class="day-hdr">Qua</div>
+    <div class="day-hdr">Qui</div>
+    <div class="day-hdr">Sex</div>
+    <div class="day-hdr">Sáb</div>
+  </div>
+</div>
+
+<!-- Day Modal -->
+<div class="overlay" id="overlay" onclick="onOverlayClick(event,'overlay')">
+  <div class="modal" id="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="modal-date-title"></div>
+        <div class="modal-sub" id="modal-weekday"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="entries" id="entries-list"></div>
+    <!-- Admin only: add entry section -->
+    <div class="admin-add-section" id="admin-add-section">
+      <hr class="form-divider">
+      <div class="form-section-title">Adicionar entrada</div>
+      <div class="form-field">
+        <label class="form-label">Pessoa</label>
+        <select class="form-ctrl" id="f-person" onchange="onPersonChange()"></select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Tipo</label>
+        <select class="form-ctrl" id="f-type" onchange="onTypeChange()">
+          <option value="turno">🕐 Turno</option>
+          <option value="folga-banco">🏦 Folga Banco</option>
+          <option value="day-off-aniversario">🎂 Day Off Aniversário</option>
+          <option value="ferias">🏖️ Férias</option>
+          <option value="feriado">🏛️ Feriado Nacional</option>
+        </select>
+      </div>
+      <div id="time-row" class="form-grid-2 form-field">
+        <div>
+          <label class="form-label">Entrada</label>
+          <input type="time" class="form-ctrl" id="f-start" value="07:00">
+        </div>
+        <div>
+          <label class="form-label">Saída</label>
+          <input type="time" class="form-ctrl" id="f-end" value="16:30">
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Observação <span style="font-weight:400;color:#94a3b8">(opcional)</span></label>
+        <input type="text" class="form-ctrl" id="f-note" placeholder="ex: sobreaviso, plantão...">
+      </div>
+      <button class="btn-add" onclick="addEntry()">+ Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Team Modal -->
+<div class="overlay" id="team-overlay" onclick="onOverlayClick(event,'team-overlay')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">👥 Equipe de Suporte</div>
+      <button class="close-btn" onclick="closeTeamModal()">✕</button>
+    </div>
+    <div id="team-list"></div>
+  </div>
+</div>
+
+<!-- Access Modal (admin only) -->
+<div class="overlay" id="access-overlay" onclick="onOverlayClick(event,'access-overlay')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">🔑 Acessos da Equipe</div>
+      <button class="close-btn" onclick="document.getElementById('access-overlay').classList.remove('open')">✕</button>
+    </div>
+    <p style="font-size:0.82rem;color:#475569;margin-bottom:4px;">Compartilhe este arquivo HTML com a equipe. Cada pessoa usa seu próprio login:</p>
+    <table class="access-table">
+      <thead><tr><th>Nome</th><th>Usuário</th><th>Senha</th><th>Perfil</th></tr></thead>
+      <tbody id="access-table-body"></tbody>
+    </table>
+    <div class="access-note">
+      💡 <strong>Como compartilhar:</strong> Envie o arquivo <code>escala.html</code> por e-mail, WhatsApp ou salve em uma pasta compartilhada (Google Drive, OneDrive). Cada pessoa abre no navegador e faz login com as credenciais acima.<br><br>
+      ⚠️ As solicitações feitas pela equipe ficam salvas no navegador de cada um. A gestora vê as solicitações do mesmo dispositivo.
+    </div>
+    <button class="btn-copy-link" onclick="copyFileHint()">📋 Copiar instruções de acesso</button>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="overlay" id="share-overlay" onclick="onOverlayClick(event,'share-overlay')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">🔗 Compartilhar Escala</div>
+      <button class="close-btn" onclick="document.getElementById('share-overlay').classList.remove('open')">✕</button>
+    </div>
+
+    <div class="netlify-steps">
+      <b>Passo 1 — Hospedar o arquivo (só precisa fazer uma vez):</b><br>
+      1. Acesse <b>netlify.com/drop</b> no navegador<br>
+      2. Arraste o arquivo <b>escala.html</b> para a área indicada<br>
+      3. Em segundos você recebe um link como <b>https://xyz-123.netlify.app</b><br>
+      4. Cole esse link no campo abaixo e clique em "Gerar link com dados"
+    </div>
+
+    <div class="share-divider"></div>
+
+    <div style="margin-bottom:10px;">
+      <label class="form-label">URL base do site (após hospedar no Netlify):</label>
+      <input type="text" class="form-ctrl" id="share-base-url" placeholder="https://minha-escala.netlify.app" style="margin-top:4px">
+    </div>
+
+    <button class="btn-share-copy" id="btn-gen-link" onclick="generateShareLink()">⚡ Gerar link com dados atuais</button>
+
+    <div id="share-result" style="display:none">
+      <div class="share-divider"></div>
+      <label class="form-label">Link gerado — copie e envie para a equipe:</label>
+      <div class="share-url-box" id="share-url-display"></div>
+      <button class="btn-share-copy" onclick="copyShareLink()">📋 Copiar link</button>
+      <div class="share-warn">⚠️ Cada vez que você alterar a escala, gere um novo link e reenvie para a equipe. O link carrega os dados no momento em que foi gerado.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR – SOLICITAÇÕES
+══════════════════════════════════════════ -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div id="sidebar">
+  <div class="sidebar-hdr">
+    <div class="sidebar-title">📋 Solicitações de Horário</div>
+    <button class="close-btn" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="sidebar-tabs">
+    <button class="sidebar-tab active" id="tab-btn-nova"    onclick="switchTab('nova')">+ Nova</button>
+    <button class="sidebar-tab"        id="tab-btn-pendentes" onclick="switchTab('pendentes')">⏳ Pendentes</button>
+    <button class="sidebar-tab"        id="tab-btn-historico" onclick="switchTab('historico')">📜 Histórico</button>
+  </div>
+  <div class="sidebar-content">
+
+    <!-- TAB: Nova Solicitação -->
+    <div class="tab-panel active" id="tab-nova">
+      <div class="req-info-box" id="req-info-box">Preencha os dados abaixo para solicitar uma mudança de horário. Sua gestora será notificada.</div>
+      <div class="req-form-field">
+        <label class="req-form-label">Colaborador</label>
+        <select class="req-form-ctrl" id="req-person"></select>
+      </div>
+      <div class="req-form-field">
+        <label class="req-form-label">Tipo de solicitação</label>
+        <select class="req-form-ctrl" id="req-type" onchange="onReqTypeChange()">
+          <option value="mudanca-turno">🔄 Mudança de turno</option>
+          <option value="folga-banco">🏦 Folga banco de horas</option>
+          <option value="day-off-aniversario">🎂 Day off aniversário</option>
+          <option value="ferias">🏖️ Férias</option>
+          <option value="outro">📝 Outro</option>
+        </select>
+      </div>
+      <div class="req-form-field">
+        <label class="req-form-label">Data solicitada</label>
+        <input type="date" class="req-form-ctrl" id="req-date">
+      </div>
+      <div id="req-horario-section">
+        <div class="req-form-field">
+          <label class="req-form-label">Horário atual</label>
+          <input type="text" class="req-form-ctrl" id="req-current" placeholder="ex: 07:00 – 16:30">
+        </div>
+        <div class="req-form-field">
+          <label class="req-form-label">Horário solicitado</label>
+          <input type="text" class="req-form-ctrl" id="req-new" placeholder="ex: 09:00 – 18:30">
+        </div>
+      </div>
+      <div class="req-form-field">
+        <label class="req-form-label">Motivo</label>
+        <textarea class="req-form-ctrl" id="req-reason" rows="3" placeholder="Explique o motivo da solicitação..." style="resize:vertical;font-family:inherit"></textarea>
+      </div>
+      <button class="req-submit-btn" onclick="submitRequest()">Enviar Solicitação</button>
+    </div>
+
+    <!-- TAB: Pendentes -->
+    <div class="tab-panel" id="tab-pendentes">
+      <div id="pendentes-list"></div>
+    </div>
+
+    <!-- TAB: Histórico -->
+    <div class="tab-panel" id="tab-historico">
+      <div id="historico-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  CREDENCIAIS
+// ════════════════════════════════════════════════════════
+const CREDENTIALS = {
+  'milena':  { password: 'gestora2026', role: 'admin',  personId: 'milena'  },
+  'yasmim':  { password: 'yasmim2026',  role: 'user',   personId: 'yasmim'  },
+  'larissa': { password: 'larissa2026', role: 'user',   personId: 'larissa' },
+  'luiz':    { password: 'luiz2026',    role: 'user',   personId: 'luiz'    },
+};
+
+let currentUser = null; // { username, role, personId }
+
+// ════════════════════════════════════════════════════════
+//  DADOS DA EQUIPE
+// ════════════════════════════════════════════════════════
+const PEOPLE = [
+  { id:'yasmim',    name:'Yasmim',      role:'Suporte I',   phone:'(67) 99824-4351', color:'#22c55e', bday:'02-04', workH:'07:30 – 17:00', workStart:'07:30', workEnd:'17:00' },
+  { id:'larissa',   name:'Larissa',     role:'Suporte III', phone:'(67) 99845-5713', color:'#8b5cf6', bday:'07-27', workH:'07:00 – 16:30', workStart:'07:00', workEnd:'16:30' },
+  { id:'luiz',      name:'Luiz Felipe', role:'Suporte IV',  phone:'(11) 94464-8907', color:'#f59e0b', bday:'11-20', workH:'10:00 – 19:00', workStart:'10:00', workEnd:'19:00' },
+  { id:'milena',    name:'Milena',      role:'Gestora',     phone:'',                color:'#ec4899', bday:'03-11', workH:'08:00 – 17:30', workStart:'08:00', workEnd:'17:30' },
+];
+
+const TYPES = {
+  'turno':               { label:'Turno',             icon:'🕐' },
+  'folga-banco':         { label:'Folga Banco',        icon:'🏦' },
+  'day-off-aniversario': { label:'Day Off Aniversário',icon:'🎂' },
+  'ferias':              { label:'Férias',             icon:'🏖️' },
+  'feriado':             { label:'Feriado',            icon:'🏛️' },
+};
+
+const MONTH_NAMES  = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const WEEKDAY_NAMES= ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+
+// ════════════════════════════════════════════════════════
+//  DADOS INICIAIS
+// ════════════════════════════════════════════════════════
+const SEED = [
+  // ── ABRIL 2026 ──────────────────────────────────────
+  {id:'a01',date:'2026-04-01',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a02',date:'2026-04-02',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a03',date:'2026-04-03',person:'larissa',  type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'a04',date:'2026-04-04',person:'luiz',     type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a05',date:'2026-04-04',person:'larissa',  type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a07',date:'2026-04-04',person:'yasmim',   type:'folga-banco',s:'',e:'',     note:''},
+  {id:'a08',date:'2026-04-05',person:'larissa',  type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a09',date:'2026-04-06',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a10',date:'2026-04-07',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a11',date:'2026-04-08',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a12',date:'2026-04-09',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a15',date:'2026-04-11',person:'yasmim',   type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a16',date:'2026-04-11',person:'larissa',  type:'folga-banco',s:'',e:'',     note:''},
+  {id:'a17',date:'2026-04-11',person:'yasmim',   type:'folga-banco',s:'',e:'',     note:''},
+  {id:'a18',date:'2026-04-12',person:'yasmim',   type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a19',date:'2026-04-13',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a20',date:'2026-04-14',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a21',date:'2026-04-15',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a22',date:'2026-04-16',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a23',date:'2026-04-17',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a24',date:'2026-04-18',person:'luiz',     type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a25',date:'2026-04-18',person:'yasmim',   type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a26',date:'2026-04-18',person:'larissa',  type:'folga-banco',s:'',e:'',     note:''},
+  {id:'a27',date:'2026-04-18',person:'luiz',     type:'folga-banco',s:'',e:'',     note:''},
+  {id:'a28',date:'2026-04-19',person:'luiz',     type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a29',date:'2026-04-20',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a31',date:'2026-04-22',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a32',date:'2026-04-23',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a33',date:'2026-04-24',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a34',date:'2026-04-25',person:'larissa',  type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'a36',date:'2026-04-25',person:'luiz',     type:'folga-banco',s:'',e:'',     note:''},
+  {id:'a39',date:'2026-04-27',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a40',date:'2026-04-28',person:'larissa',  type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'a41',date:'2026-04-29',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'a42',date:'2026-04-30',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+
+  // ── MAIO 2026 ───────────────────────────────────────
+  {id:'m01',date:'2026-05-01',person:'milena',   type:'feriado',s:'',     e:'',     note:'Dia do Trabalho'},
+  {id:'m02',date:'2026-05-02',person:'larissa',  type:'turno',  s:'07:00',e:'11:00',note:''},
+  {id:'m03',date:'2026-05-02',person:'luiz',     type:'turno',  s:'11:00',e:'15:00',note:''},
+  {id:'m04',date:'2026-05-02',person:'yasmim',   type:'folga-banco',s:'',e:'',     note:''},
+  {id:'m05',date:'2026-05-03',person:'larissa',  type:'turno',  s:'07:00',e:'17:00',note:'sobreaviso'},
+  {id:'m06',date:'2026-05-04',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m07',date:'2026-05-04',person:'yasmim',   type:'ferias', s:'',     e:'',     note:'Início férias'},
+  {id:'m08',date:'2026-05-05',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m09',date:'2026-05-05',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m10',date:'2026-05-06',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m11',date:'2026-05-06',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m12',date:'2026-05-07',person:'larissa',  type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'m13',date:'2026-05-07',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m14',date:'2026-05-08',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m15',date:'2026-05-08',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m16',date:'2026-05-09',person:'luiz',     type:'turno',  s:'07:00',e:'11:00',note:''},
+  {id:'m17',date:'2026-05-09',person:'larissa',  type:'turno',  s:'11:00',e:'15:00',note:''},
+  {id:'m18',date:'2026-05-09',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m19',date:'2026-05-10',person:'luiz',     type:'turno',  s:'07:00',e:'17:00',note:'sobreaviso'},
+  {id:'m20',date:'2026-05-10',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m21',date:'2026-05-11',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m22',date:'2026-05-11',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m23',date:'2026-05-12',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m24',date:'2026-05-12',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m25',date:'2026-05-13',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m26',date:'2026-05-13',person:'yasmim',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m27',date:'2026-05-14',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m28',date:'2026-05-14',person:'yasmim',   type:'ferias', s:'',     e:'',     note:'Fim férias'},
+  {id:'m29',date:'2026-05-15',person:'larissa',  type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'m30',date:'2026-05-16',person:'larissa',  type:'turno',  s:'07:00',e:'11:00',note:''},
+  {id:'m31',date:'2026-05-16',person:'yasmim',   type:'turno',  s:'11:00',e:'15:00',note:''},
+  {id:'m32',date:'2026-05-16',person:'luiz',     type:'folga-banco',s:'',e:'',     note:''},
+  {id:'m33',date:'2026-05-17',person:'yasmim',   type:'turno',  s:'07:00',e:'17:00',note:'sobreaviso'},
+  {id:'m34',date:'2026-05-18',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m35',date:'2026-05-19',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m36',date:'2026-05-20',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m37',date:'2026-05-21',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m38',date:'2026-05-22',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m39',date:'2026-05-23',person:'larissa',  type:'turno',  s:'07:00',e:'11:00',note:''},
+  {id:'m40',date:'2026-05-23',person:'yasmim',   type:'turno',  s:'11:00',e:'15:00',note:''},
+  {id:'m41',date:'2026-05-23',person:'luiz',     type:'folga-banco',s:'',e:'',     note:''},
+  {id:'m42',date:'2026-05-24',person:'larissa',  type:'turno',  s:'07:00',e:'17:00',note:'sobreaviso'},
+  {id:'m43',date:'2026-05-25',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m44',date:'2026-05-26',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m45',date:'2026-05-27',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m46',date:'2026-05-28',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m47',date:'2026-05-28',person:'milena',   type:'ferias', s:'',     e:'',     note:'Início férias'},
+  {id:'m48',date:'2026-05-29',person:'luiz',     type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'m49',date:'2026-05-29',person:'milena',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m50',date:'2026-05-30',person:'luiz',     type:'turno',  s:'07:00',e:'11:00',note:''},
+  {id:'m51',date:'2026-05-30',person:'yasmim',   type:'turno',  s:'11:00',e:'15:00',note:''},
+  {id:'m52',date:'2026-05-30',person:'larissa',  type:'folga-banco',s:'',e:'',     note:''},
+  {id:'m53',date:'2026-05-30',person:'milena',   type:'ferias', s:'',     e:'',     note:''},
+  {id:'m54',date:'2026-05-31',person:'yasmim',   type:'turno',  s:'07:00',e:'17:00',note:'sobreaviso'},
+  {id:'m55',date:'2026-05-31',person:'milena',   type:'ferias', s:'',     e:'',     note:''},
+
+  // ── JUNHO 2026 ──────────────────────────────────────
+  {id:'j01', date:'2026-06-01',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j01y',date:'2026-06-01',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j01l',date:'2026-06-01',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j02', date:'2026-06-01',person:'milena',  type:'ferias', s:'',     e:'',     note:''},
+  {id:'j03', date:'2026-06-02',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j03y',date:'2026-06-02',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j03l',date:'2026-06-02',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j04', date:'2026-06-02',person:'milena',  type:'ferias', s:'',     e:'',     note:''},
+  {id:'j05', date:'2026-06-03',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j05y',date:'2026-06-03',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j05l',date:'2026-06-03',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j06', date:'2026-06-03',person:'milena',  type:'ferias', s:'',     e:'',     note:''},
+  {id:'j07', date:'2026-06-04',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j07y',date:'2026-06-04',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j07l',date:'2026-06-04',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j08', date:'2026-06-04',person:'milena',  type:'ferias', s:'',     e:'',     note:''},
+  {id:'j09', date:'2026-06-05',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j09y',date:'2026-06-05',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j09l',date:'2026-06-05',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j10', date:'2026-06-05',person:'milena',  type:'ferias', s:'',     e:'',     note:''},
+  {id:'j11', date:'2026-06-06',person:'larissa', type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j12', date:'2026-06-06',person:'luiz',    type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j13', date:'2026-06-06',person:'yasmim',  type:'folga-banco',s:'',e:'',     note:''},
+  {id:'j14', date:'2026-06-06',person:'milena',  type:'ferias', s:'',     e:'',     note:''},
+  {id:'j15', date:'2026-06-07',person:'luiz',    type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j16', date:'2026-06-07',person:'milena',  type:'ferias', s:'',     e:'',     note:'Fim férias'},
+  {id:'j17', date:'2026-06-08',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j17y',date:'2026-06-08',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j17l',date:'2026-06-08',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j18', date:'2026-06-09',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j18y',date:'2026-06-09',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j18l',date:'2026-06-09',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j19', date:'2026-06-10',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j19y',date:'2026-06-10',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j19l',date:'2026-06-10',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j20', date:'2026-06-11',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j20y',date:'2026-06-11',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j20l',date:'2026-06-11',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j21', date:'2026-06-12',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j21y',date:'2026-06-12',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j21l',date:'2026-06-12',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j22', date:'2026-06-13',person:'larissa', type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j23', date:'2026-06-13',person:'yasmim',  type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j24', date:'2026-06-13',person:'luiz',    type:'folga-banco',s:'',e:'',     note:''},
+  {id:'j25', date:'2026-06-14',person:'larissa', type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j26', date:'2026-06-15',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j26y',date:'2026-06-15',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j26l',date:'2026-06-15',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j27', date:'2026-06-16',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j27y',date:'2026-06-16',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j27l',date:'2026-06-16',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j28', date:'2026-06-17',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j28y',date:'2026-06-17',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j28l',date:'2026-06-17',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j29', date:'2026-06-18',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j29y',date:'2026-06-18',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j29l',date:'2026-06-18',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j30', date:'2026-06-19',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j30y',date:'2026-06-19',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j30l',date:'2026-06-19',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j31', date:'2026-06-20',person:'luiz',    type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j32', date:'2026-06-20',person:'yasmim',  type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j33', date:'2026-06-20',person:'larissa', type:'folga-banco',s:'',e:'',     note:''},
+  {id:'j34', date:'2026-06-21',person:'yasmim',  type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j35', date:'2026-06-22',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j35y',date:'2026-06-22',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j35l',date:'2026-06-22',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j36', date:'2026-06-23',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j36y',date:'2026-06-23',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j36l',date:'2026-06-23',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j37', date:'2026-06-24',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j37y',date:'2026-06-24',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j37l',date:'2026-06-24',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j38', date:'2026-06-25',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j38y',date:'2026-06-25',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j38l',date:'2026-06-25',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j39', date:'2026-06-26',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j39y',date:'2026-06-26',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j39l',date:'2026-06-26',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j40', date:'2026-06-27',person:'yasmim',  type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j41', date:'2026-06-27',person:'luiz',    type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j42', date:'2026-06-27',person:'larissa', type:'folga-banco',s:'',e:'',     note:''},
+  {id:'j43', date:'2026-06-28',person:'luiz',    type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'j44', date:'2026-06-29',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j44y',date:'2026-06-29',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j44l',date:'2026-06-29',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'j45', date:'2026-06-30',person:'luiz',    type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'j45y',date:'2026-06-30',person:'yasmim',  type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'j45l',date:'2026-06-30',person:'larissa', type:'turno',  s:'07:00',e:'16:30',note:''},
+
+  // ── JULHO 2026 ───────────────────────────────────────
+  {id:'jl01', date:'2026-07-01',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl01y',date:'2026-07-01',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl01l',date:'2026-07-01',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl02', date:'2026-07-02',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl02y',date:'2026-07-02',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl02l',date:'2026-07-02',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl03', date:'2026-07-03',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl03y',date:'2026-07-03',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl03l',date:'2026-07-03',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl04', date:'2026-07-04',person:'luiz',   type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl04y',date:'2026-07-04',person:'yasmim', type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl04l',date:'2026-07-04',person:'larissa',type:'folga-banco',s:'',e:'',     note:''},
+  {id:'jl05', date:'2026-07-05',person:'luiz',   type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl06', date:'2026-07-06',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl06y',date:'2026-07-06',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl06l',date:'2026-07-06',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl07', date:'2026-07-07',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl07y',date:'2026-07-07',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl07l',date:'2026-07-07',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl08', date:'2026-07-08',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl08y',date:'2026-07-08',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl08l',date:'2026-07-08',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl09', date:'2026-07-09',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl09y',date:'2026-07-09',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl09l',date:'2026-07-09',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl10', date:'2026-07-10',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl10y',date:'2026-07-10',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl10l',date:'2026-07-10',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl11', date:'2026-07-11',person:'larissa',type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl11l',date:'2026-07-11',person:'luiz',   type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl11y',date:'2026-07-11',person:'yasmim', type:'folga-banco',s:'',e:'',     note:''},
+  {id:'jl12', date:'2026-07-12',person:'larissa',type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl13', date:'2026-07-13',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl13y',date:'2026-07-13',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl13l',date:'2026-07-13',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl14', date:'2026-07-14',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl14y',date:'2026-07-14',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl14l',date:'2026-07-14',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl15', date:'2026-07-15',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl15y',date:'2026-07-15',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl15l',date:'2026-07-15',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl16', date:'2026-07-16',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl16y',date:'2026-07-16',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl16l',date:'2026-07-16',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl17', date:'2026-07-17',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl17y',date:'2026-07-17',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl17l',date:'2026-07-17',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl18', date:'2026-07-18',person:'yasmim', type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl18l',date:'2026-07-18',person:'larissa',type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl18u',date:'2026-07-18',person:'luiz',   type:'folga-banco',s:'',e:'',     note:''},
+  {id:'jl19', date:'2026-07-19',person:'yasmim', type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl20', date:'2026-07-20',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl20y',date:'2026-07-20',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl20l',date:'2026-07-20',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl21', date:'2026-07-21',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl21y',date:'2026-07-21',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl21l',date:'2026-07-21',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl22', date:'2026-07-22',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl22y',date:'2026-07-22',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl22l',date:'2026-07-22',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl23', date:'2026-07-23',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl23y',date:'2026-07-23',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl23l',date:'2026-07-23',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl24', date:'2026-07-24',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl24y',date:'2026-07-24',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl24l',date:'2026-07-24',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl25', date:'2026-07-25',person:'larissa',type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl25l',date:'2026-07-25',person:'luiz',   type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl25y',date:'2026-07-25',person:'yasmim', type:'folga-banco',s:'',e:'',     note:''},
+  {id:'jl26', date:'2026-07-26',person:'luiz',   type:'turno',  s:'',     e:'',     note:'Plantão'},
+  {id:'jl27', date:'2026-07-27',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl27y',date:'2026-07-27',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl27l',date:'2026-07-27',person:'larissa',type:'day-off-aniversario',s:'',e:'',note:''},
+  {id:'jl28', date:'2026-07-28',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl28y',date:'2026-07-28',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl28l',date:'2026-07-28',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl29', date:'2026-07-29',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl29y',date:'2026-07-29',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl29l',date:'2026-07-29',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl30', date:'2026-07-30',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl30y',date:'2026-07-30',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl30l',date:'2026-07-30',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+  {id:'jl31', date:'2026-07-31',person:'luiz',   type:'turno',  s:'10:00',e:'19:00',note:''},
+  {id:'jl31y',date:'2026-07-31',person:'yasmim', type:'turno',  s:'07:30',e:'17:00',note:''},
+  {id:'jl31l',date:'2026-07-31',person:'larissa',type:'turno',  s:'07:00',e:'16:30',note:''},
+];
+
+// ════════════════════════════════════════════════════════
+//  LOGIN
+// ════════════════════════════════════════════════════════
+function doLogin() {
+  const username = document.getElementById('login-user').value.trim().toLowerCase();
+  const password = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  const cred = CREDENTIALS[username];
+  if (!cred || cred.password !== password) {
+    errEl.textContent = 'Usuário ou senha incorretos.';
+    document.getElementById('login-pass').value = '';
+    return;
+  }
+  errEl.textContent = '';
+  currentUser = { username, role: cred.role, personId: cred.personId };
+  sessionStorage.setItem('escala_user', JSON.stringify(currentUser));
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  applyRoleUI();
+  init();
+}
+
+function doLogout() {
+  sessionStorage.removeItem('escala_user');
+  currentUser = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+function checkSession() {
+  const saved = sessionStorage.getItem('escala_user');
+  if (saved) {
+    currentUser = JSON.parse(saved);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    applyRoleUI();
+    init();
+  }
+}
+
+function applyRoleUI() {
+  const isAdmin = currentUser.role === 'admin';
+  const p = PEOPLE.find(x => x.id === currentUser.personId);
+  document.getElementById('user-display').textContent = p ? p.name : currentUser.username;
+  // Admin extras
+  document.getElementById('btn-access').style.display = isAdmin ? '' : 'none';
+  document.getElementById('btn-share').style.display  = isAdmin ? '' : 'none';
+  document.querySelectorAll('.admin-add-section').forEach(el => el.style.display = isAdmin ? '' : 'none');
+  // Sidebar pending tab
+  document.getElementById('tab-btn-pendentes').style.display = isAdmin ? '' : 'none';
+  // Pre-select person in request form
+  const sel = document.getElementById('req-person');
+  sel.innerHTML = '';
+  if (isAdmin) {
+    PEOPLE.forEach(pp => {
+      const o = document.createElement('option');
+      o.value = pp.id; o.textContent = pp.name;
+      sel.appendChild(o);
+    });
+  } else {
+    const o = document.createElement('option');
+    o.value = currentUser.personId;
+    o.textContent = p ? p.name : currentUser.username;
+    sel.appendChild(o);
+  }
+  // Access table
+  buildAccessTable();
+}
+
+// ════════════════════════════════════════════════════════
+//  ESTADO
+// ════════════════════════════════════════════════════════
+const today    = new Date();
+let curYear    = today.getFullYear();
+let curMonth   = today.getMonth();
+let curDate    = null;
+let entries    = [];
+let requests   = [];
+let hiddenPeople = new Set();
+
+function loadData() {
+  const saved = localStorage.getItem('escala_v2');
+  if (saved) {
+    entries = JSON.parse(saved);
+    const existingIds = new Set(entries.map(e => e.id));
+    const newEntries = SEED.filter(e => !existingIds.has(e.id))
+      .map(e => ({ id:e.id, date:e.date, person:e.person, type:e.type, startTime:e.s, endTime:e.e, note:e.note }));
+    if (newEntries.length) { entries = entries.concat(newEntries); save(); }
+  } else {
+    entries = SEED.map(e => ({ id:e.id, date:e.date, person:e.person, type:e.type, startTime:e.s, endTime:e.e, note:e.note }));
+    save();
+  }
+  const savedReqs = localStorage.getItem('escala_requests');
+  requests = savedReqs ? JSON.parse(savedReqs) : [];
+}
+
+function save()     { localStorage.setItem('escala_v2', JSON.stringify(entries)); }
+function saveReqs() { localStorage.setItem('escala_requests', JSON.stringify(requests)); }
+function person(id) { return PEOPLE.find(p => p.id === id); }
+function dateEntries(d) { return entries.filter(e => e.date === d); }
+function fmtDate(d) { const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; }
+function toDateStr(y,m,d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function fmtDT(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+}
+
+// ════════════════════════════════════════════════════════
+//  CALENDÁRIO
+// ════════════════════════════════════════════════════════
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  while (grid.children.length > 7) grid.removeChild(grid.lastChild);
+
+  const todayStr = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
+  const firstDay = new Date(curYear, curMonth, 1);
+  const lastDay  = new Date(curYear, curMonth + 1, 0);
+  const startDow = firstDay.getDay();
+
+  document.getElementById('nav-month').textContent = `${MONTH_NAMES[curMonth]} ${curYear}`;
+
+  for (let i = 0; i < startDow; i++) {
+    const d = new Date(curYear, curMonth, 1 - startDow + i);
+    grid.appendChild(buildCell(d, true, todayStr));
+  }
+  for (let d = 1; d <= lastDay.getDate(); d++) {
+    grid.appendChild(buildCell(new Date(curYear, curMonth, d), false, todayStr));
+  }
+  const total = startDow + lastDay.getDate();
+  const trail = (7 - (total % 7)) % 7;
+  for (let i = 1; i <= trail; i++) {
+    grid.appendChild(buildCell(new Date(curYear, curMonth + 1, i), true, todayStr));
+  }
+
+  updatePendingBadge();
+}
+
+function buildCell(date, other, todayStr) {
+  const ds  = toDateStr(date.getFullYear(), date.getMonth(), date.getDate());
+  const dow = date.getDay(); // 0=Dom … 6=Sáb
+  const isSat = dow === 6;
+  let es = dateEntries(ds);
+
+  // Sábado: ocultar quem está de folga (folga-banco) no calendário
+  if (isSat) es = es.filter(e => e.type !== 'folga-banco');
+
+  const isToday = ds === todayStr;
+  const cell = document.createElement('div');
+  cell.className = 'day-cell' + (other ? ' other' : '') + (isToday ? ' today' : '');
+  if (!other) cell.onclick = () => openModal(ds);
+
+  const numDiv = document.createElement('div');
+  numDiv.className = 'day-num';
+  numDiv.textContent = date.getDate();
+  cell.appendChild(numDiv);
+
+  const visible = es.filter(e => !hiddenPeople.has(e.person));
+  const MAX = 3;
+  visible.slice(0, MAX).forEach(entry => {
+    const p = person(entry.person);
+    if (!p) return;
+    const b = document.createElement('span');
+    b.className = 'badge';
+    b.style.background = p.color;
+    const t = TYPES[entry.type];
+    let txt = `${t.icon} ${p.name.split(' ')[0]}`;
+    if (entry.startTime) txt += ` ${entry.startTime}`;
+    b.textContent = txt;
+    b.title = `${p.name} · ${t.label}${entry.note ? ' · '+entry.note : ''}`;
+    cell.appendChild(b);
+  });
+
+  const hiddenCount = es.filter(e => hiddenPeople.has(e.person)).length;
+  const extra = (visible.length > MAX ? visible.length - MAX : 0) + hiddenCount;
+  if (extra > 0) {
+    const m2 = document.createElement('div');
+    m2.className = 'more';
+    m2.textContent = `+${extra} mais`;
+    cell.appendChild(m2);
+  }
+
+  if (!other) {
+    const hint = document.createElement('span');
+    hint.className = 'add-hint';
+    hint.textContent = '＋';
+    cell.appendChild(hint);
+  }
+  return cell;
+}
+
+function changeMonth(d) {
+  curMonth += d;
+  if (curMonth < 0)  { curMonth = 11; curYear--; }
+  if (curMonth > 11) { curMonth = 0;  curYear++; }
+  renderCalendar();
+}
+
+function goToday() {
+  curYear  = today.getFullYear();
+  curMonth = today.getMonth();
+  renderCalendar();
+}
+
+// ════════════════════════════════════════════════════════
+//  MODAL – DIA
+// ════════════════════════════════════════════════════════
+function openModal(ds) {
+  curDate = ds;
+  const [y, m, d] = ds.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  document.getElementById('modal-date-title').textContent = fmtDate(ds);
+  document.getElementById('modal-weekday').textContent = WEEKDAY_NAMES[date.getDay()];
+  refreshEntries();
+  onPersonChange();
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  curDate = null;
+}
+
+function refreshEntries() {
+  const list = document.getElementById('entries-list');
+  const es = dateEntries(curDate);
+  if (!es.length) {
+    list.innerHTML = '<p style="font-size:0.8rem;color:#94a3b8;text-align:center;padding:6px 0 10px">Nenhuma entrada neste dia</p>';
+    return;
+  }
+  list.innerHTML = '';
+  es.forEach(entry => {
+    const p = person(entry.person);
+    if (!p) return;
+    const t = TYPES[entry.type] || { label: entry.type, icon: '' };
+    let detail = t.label;
+    if (entry.startTime) detail += ` · ${entry.startTime} – ${entry.endTime}`;
+    if (entry.note)      detail += ` · ${entry.note}`;
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    const row = document.createElement('div');
+    row.className = 'entry-row';
+    row.innerHTML = `
+      <div class="entry-dot" style="background:${p.color}"></div>
+      <div class="entry-info">
+        <div class="entry-name">${t.icon} ${p.name}</div>
+        <div class="entry-detail">${detail}</div>
+      </div>
+      ${isAdmin ? `<button class="del-btn" title="Remover" onclick="deleteEntry('${entry.id}')">✕</button>` : ''}`;
+    list.appendChild(row);
+  });
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  save(); refreshEntries(); renderCalendar();
+  showToast('Entrada removida');
+}
+
+function onTypeChange() {
+  const t = document.getElementById('f-type').value;
+  document.getElementById('time-row').style.display = t === 'turno' ? 'grid' : 'none';
+}
+
+function onPersonChange() {
+  const pid = document.getElementById('f-person').value;
+  const p = person(pid);
+  if (!p || !p.workStart || !curDate) return;
+  const [y, m, d] = curDate.split('-').map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  if (dow >= 1 && dow <= 5) {
+    document.getElementById('f-start').value = p.workStart;
+    document.getElementById('f-end').value   = p.workEnd;
+  }
+}
+
+function addEntry() {
+  const pid   = document.getElementById('f-person').value;
+  const type  = document.getElementById('f-type').value;
+  const start = document.getElementById('f-start').value;
+  const end   = document.getElementById('f-end').value;
+  const note  = document.getElementById('f-note').value.trim();
+  entries.push({
+    id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+    date: curDate, person: pid, type,
+    startTime: type === 'turno' ? start : '',
+    endTime:   type === 'turno' ? end   : '',
+    note,
+  });
+  save(); refreshEntries(); renderCalendar();
+  document.getElementById('f-note').value = '';
+  showToast('Entrada adicionada ✓');
+}
+
+// ════════════════════════════════════════════════════════
+//  MODAL – EQUIPE
+// ════════════════════════════════════════════════════════
+function openTeamModal() {
+  const list = document.getElementById('team-list');
+  list.innerHTML = PEOPLE.map(p => {
+    const initials = p.name.split(' ').slice(0,2).map(w=>w[0]).join('');
+    return `<div class="team-card">
+      <div class="team-avatar" style="background:${p.color}">${initials}</div>
+      <div>
+        <div class="team-info-name">${p.name}</div>
+        <div class="team-info-detail">
+          ${p.role} · ${p.workH}
+          ${p.phone ? `<br>${p.phone}` : ''}
+          ${p.bday  ? `<br>🎂 Aniversário: ${p.bday.split('-').reverse().join('/')}` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('team-overlay').classList.add('open');
+}
+
+function closeTeamModal() { document.getElementById('team-overlay').classList.remove('open'); }
+
+function onOverlayClick(e, id) {
+  if (e.target === document.getElementById(id)) {
+    if (id === 'overlay') closeModal();
+    else if (id === 'team-overlay') closeTeamModal();
+    else document.getElementById(id).classList.remove('open');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  COMPARTILHAMENTO (gerar link com dados)
+// ════════════════════════════════════════════════════════
+let _pendingImportData = null;
+
+async function compressEntries(data) {
+  try {
+    const json = JSON.stringify(data);
+    const cs = new CompressionStream('deflate-raw');
+    const writer = cs.writable.getWriter();
+    writer.write(new TextEncoder().encode(json));
+    writer.close();
+    const buf = await new Response(cs.readable).arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    // Convert to base64 in chunks to avoid stack overflow
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 1024) {
+      bin += String.fromCharCode(...bytes.slice(i, i + 1024));
+    }
+    return btoa(bin);
+  } catch {
+    // Fallback: no compression
+    return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  }
+}
+
+async function decompressEntries(b64) {
+  try {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const text = await new Response(ds.readable).text();
+    return JSON.parse(text);
+  } catch {
+    // Fallback
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  }
+}
+
+async function checkImportFromURL() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#sync=')) return;
+  const encoded = hash.slice(6);
+  if (!encoded) return;
+  try {
+    _pendingImportData = await decompressEntries(encoded);
+    document.getElementById('import-banner').classList.add('show');
+  } catch (e) {
+    console.warn('Falha ao decodificar dados do link:', e);
+  }
+}
+
+function confirmImport() {
+  if (!_pendingImportData) return;
+  entries = _pendingImportData;
+  save();
+  _pendingImportData = null;
+  document.getElementById('import-banner').classList.remove('show');
+  renderCalendar();
+  // Remove hash from URL cleanly
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  showToast('Escala atualizada com os dados da gestora ✓');
+}
+
+function dismissImport() {
+  _pendingImportData = null;
+  document.getElementById('import-banner').classList.remove('show');
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+function openShareModal() {
+  document.getElementById('share-result').style.display = 'none';
+  document.getElementById('share-overlay').classList.add('open');
+}
+
+let _generatedShareURL = '';
+
+async function generateShareLink() {
+  const baseUrl = document.getElementById('share-base-url').value.trim().replace(/\/$/, '');
+  if (!baseUrl) { showToast('Digite a URL do site primeiro'); return; }
+  const btn = document.getElementById('btn-gen-link');
+  btn.textContent = '⏳ Gerando...';
+  btn.disabled = true;
+  try {
+    const encoded = await compressEntries(entries);
+    _generatedShareURL = `${baseUrl}/#sync=${encoded}`;
+    document.getElementById('share-url-display').textContent = _generatedShareURL;
+    document.getElementById('share-result').style.display = '';
+  } catch (e) {
+    showToast('Erro ao gerar link');
+  }
+  btn.textContent = '⚡ Gerar link com dados atuais';
+  btn.disabled = false;
+}
+
+function copyShareLink() {
+  if (!_generatedShareURL) return;
+  navigator.clipboard.writeText(_generatedShareURL).then(() => showToast('Link copiado ✓'));
+}
+
+// ════════════════════════════════════════════════════════
+//  MODAL – ACESSOS
+// ════════════════════════════════════════════════════════
+function buildAccessTable() {
+  const tbody = document.getElementById('access-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = Object.entries(CREDENTIALS).map(([u, c]) => {
+    const p = PEOPLE.find(x => x.id === c.personId);
+    return `<tr>
+      <td>${p ? p.name : u}</td>
+      <td><span class="pwd-chip">${u}</span></td>
+      <td><span class="pwd-chip">${c.password}</span></td>
+      <td>${c.role === 'admin' ? '👑 Gestora' : '👤 Usuário'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function openAccessModal() {
+  document.getElementById('access-overlay').classList.add('open');
+}
+
+function copyFileHint() {
+  const txt = Object.entries(CREDENTIALS).map(([u, c]) => {
+    const p = PEOPLE.find(x => x.id === c.personId);
+    return `${p ? p.name : u}: usuário "${u}" | senha "${c.password}"`;
+  }).join('\n');
+  navigator.clipboard.writeText(
+    `Escala de Trabalho – Acesso\n\n${txt}\n\nAbra o arquivo escala.html no navegador e faça login.`
+  ).then(() => showToast('Instruções copiadas ✓'));
+}
+
+// ════════════════════════════════════════════════════════
+//  SIDEBAR – SOLICITAÇÕES
+// ════════════════════════════════════════════════════════
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('open');
+  switchTab('nova');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+function switchTab(tab) {
+  ['nova','pendentes','historico'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t === tab);
+    document.getElementById('tab-btn-'+t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'pendentes') renderPendentes();
+  if (tab === 'historico') renderHistorico();
+}
+
+function updatePendingBadge() {
+  const pendingCount = requests.filter(r => r.status === 'pending').length;
+  const badge = document.getElementById('pending-count');
+  if (pendingCount > 0 && currentUser && currentUser.role === 'admin') {
+    badge.style.display = 'inline-flex';
+    badge.textContent = pendingCount;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+const REQ_TYPES = {
+  'mudanca-turno':       '🔄 Mudança de turno',
+  'folga-banco':         '🏦 Folga banco de horas',
+  'day-off-aniversario': '🎂 Day off aniversário',
+  'ferias':              '🏖️ Férias',
+  'outro':               '📝 Outro',
+};
+
+function onReqTypeChange() {
+  const type = document.getElementById('req-type').value;
+  const showHorario = type === 'mudanca-turno' || type === 'outro';
+  document.getElementById('req-horario-section').style.display = showHorario ? '' : 'none';
+}
+
+function submitRequest() {
+  const personId = document.getElementById('req-person').value;
+  const type     = document.getElementById('req-type').value;
+  const date     = document.getElementById('req-date').value;
+  const reason   = document.getElementById('req-reason').value.trim();
+  const showHorario = type === 'mudanca-turno' || type === 'outro';
+  const current  = showHorario ? document.getElementById('req-current').value.trim() : '';
+  const newSched = showHorario ? document.getElementById('req-new').value.trim() : '';
+
+  if (!date || !reason || (showHorario && (!current || !newSched))) {
+    showToast('Preencha todos os campos'); return;
+  }
+
+  requests.push({
+    id: 'r' + Date.now().toString(36),
+    personId, type, date, current, newSchedule: newSched, reason,
+    status: 'pending',
+    submittedAt: new Date().toISOString(),
+    reviewedAt: null, reviewNote: '', reviewedBy: '',
+  });
+  saveReqs();
+  updatePendingBadge();
+
+  document.getElementById('req-date').value    = '';
+  document.getElementById('req-current').value = '';
+  document.getElementById('req-new').value     = '';
+  document.getElementById('req-reason').value  = '';
+  showToast('Solicitação enviada ✓');
+  switchTab('historico');
+}
+
+function renderPendentes() {
+  const list = document.getElementById('pendentes-list');
+  const pending = requests.filter(r => r.status === 'pending').sort((a,b) => b.submittedAt.localeCompare(a.submittedAt));
+  if (!pending.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">✅</div>Nenhuma solicitação pendente</div>`;
+    return;
+  }
+  list.innerHTML = pending.map(r => {
+    const p = person(r.personId);
+    return `<div class="req-card pending">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:${p ? p.color : '#ccc'};flex-shrink:0"></div>
+        <div class="req-card-name">${p ? p.name : r.personId}</div>
+      </div>
+      <div class="req-card-date">📅 ${fmtDate(r.date)} · ${REQ_TYPES[r.type] || r.type || ''} · solicitado em ${fmtDT(r.submittedAt)}</div>
+      <div class="req-card-detail">
+        ${r.current ? `<b>Atual:</b> ${r.current}<br>` : ''}
+        ${r.newSchedule ? `<b>Solicitado:</b> ${r.newSchedule}` : ''}
+      </div>
+      <div class="req-card-reason">💬 ${r.reason}</div>
+      <textarea class="req-review-note" id="note-${r.id}" rows="2" placeholder="Observação (opcional)..."></textarea>
+      <div class="req-actions">
+        <button class="btn-approve" onclick="reviewRequest('${r.id}','approved')">✓ Aprovar</button>
+        <button class="btn-reject"  onclick="reviewRequest('${r.id}','rejected')">✕ Recusar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderHistorico() {
+  const list = document.getElementById('historico-list');
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  let shown = isAdmin ? [...requests] : requests.filter(r => r.personId === currentUser.personId);
+  shown = shown.sort((a,b) => b.submittedAt.localeCompare(a.submittedAt));
+
+  if (!shown.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📜</div>Nenhuma solicitação ainda</div>`;
+    return;
+  }
+
+  list.innerHTML = shown.map(r => {
+    const p = person(r.personId);
+    const statusLabel = { pending:'⏳ Pendente', approved:'✅ Aprovado', rejected:'❌ Recusado' };
+    return `<div class="req-card ${r.status}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:${p ? p.color : '#ccc'};flex-shrink:0"></div>
+          <div class="req-card-name">${p ? p.name : r.personId}</div>
+        </div>
+        <span class="req-badge ${r.status}">${statusLabel[r.status]}</span>
+      </div>
+      <div class="req-card-date">📅 ${fmtDate(r.date)} · ${REQ_TYPES[r.type] || r.type || ''} · ${fmtDT(r.submittedAt)}</div>
+      <div class="req-card-detail">
+        ${r.current ? `<b>Atual:</b> ${r.current}<br>` : ''}
+        ${r.newSchedule ? `<b>Solicitado:</b> ${r.newSchedule}` : ''}
+      </div>
+      <div class="req-card-reason">💬 ${r.reason}</div>
+      ${r.reviewNote ? `<div class="req-reviewed-by">Observação: ${r.reviewNote}</div>` : ''}
+      ${r.reviewedAt ? `<div class="req-reviewed-by">Revisado em ${fmtDT(r.reviewedAt)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function reviewRequest(id, status) {
+  const req = requests.find(r => r.id === id);
+  if (!req) return;
+  const noteEl = document.getElementById('note-' + id);
+  req.status     = status;
+  req.reviewedAt = new Date().toISOString();
+  req.reviewNote = noteEl ? noteEl.value.trim() : '';
+  req.reviewedBy = currentUser.username;
+  saveReqs();
+  updatePendingBadge();
+  renderPendentes();
+  showToast(status === 'approved' ? 'Solicitação aprovada ✓' : 'Solicitação recusada');
+}
+
+// ════════════════════════════════════════════════════════
+//  LEGENDA COM FILTRO
+// ════════════════════════════════════════════════════════
+function buildLegend() {
+  const wrap = document.getElementById('legend-people');
+  wrap.innerHTML = '';
+  PEOPLE.forEach(p => {
+    const item = document.createElement('span');
+    item.className = 'legend-item';
+    item.id = 'leg-' + p.id;
+    item.title = `Clique para mostrar/ocultar ${p.name}`;
+    item.innerHTML = `<span class="legend-dot" style="background:${p.color}"></span>${p.name.split(' ')[0]}`;
+    item.onclick = () => togglePerson(p.id);
+    wrap.appendChild(item);
+  });
+}
+
+function togglePerson(id) {
+  if (hiddenPeople.has(id)) hiddenPeople.delete(id);
+  else hiddenPeople.add(id);
+  document.getElementById('leg-' + id).classList.toggle('dimmed', hiddenPeople.has(id));
+  renderCalendar();
+}
+
+// ════════════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+function init() {
+  const sel = document.getElementById('f-person');
+  sel.innerHTML = '';
+  PEOPLE.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p.id; o.textContent = `${p.name} (${p.role})`;
+    sel.appendChild(o);
+  });
+  onTypeChange();
+  buildLegend();
+  loadData();
+  renderCalendar();
+}
+
+// Verificar link de compartilhamento (antes do login)
+checkImportFromURL();
+
+// Verificar sessão ao carregar
+checkSession();
+</script>
+</body>
+</html>
